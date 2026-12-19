@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🚀 Nuralyf Group — AI Workforce
 
-## Getting Started
+> **42 AI skills. 7 departments. 1 workspace.**  
+> Portal utama (*master hub*) untuk mengakses seluruh ekosistem **Nuralyf Group AI Workforce**—terdiri dari 7 departemen independen berbasis arsitektur **Vercel Multi-Service (Next.js + FastAPI + Gemini AI)**.
 
-First, run the development server:
+🌐 **Live Portal:** [https://nuralyf-ai-workforce.vercel.app/](https://nuralyf-ai-workforce.vercel.app/)
+
+---
+
+## 🏢 Daftar Departemen & Live Demo (7 Hub · 42 Skills)
+
+| No | Departemen | Jumlah Skill | Live Demo |
+| :--- | :--- | :---: | :--- |
+| **01** | 💻 **Developers** | 6 AI Skills | [nuralyf-dev-hub.vercel.app](https://nuralyf-dev-hub.vercel.app/) |
+| **02** | 🎨 **Design** | 6 AI Skills | [nuralyf-design-hub-1vq7.vercel.app](https://nuralyf-design-hub-1vq7.vercel.app/) |
+| **03** | 📈 **Marketing** | 6 AI Skills | [nuralyf-marketing-hub.vercel.app](https://nuralyf-marketing-hub.vercel.app/) |
+| **04** | 🎬 **Social & Content** | 6 AI Skills | [nuralyf-social-content-hub.vercel.app](https://nuralyf-social-content-hub.vercel.app/) |
+| **05** | 💰 **Finance** | 6 AI Skills | [nuralyf-finance-hub.vercel.app](https://nuralyf-finance-hub.vercel.app/) |
+| **06** | ⚙️ **Operations** | 6 AI Skills | [nuralyf-operations-hub.vercel.app](https://nuralyf-operations-hub.vercel.app/) |
+| **07** | ⚖️ **Legal** | 6 AI Skills | [nuralyf-legal-hub.vercel.app](https://nuralyf-legal-hub.vercel.app/) |
+
+---
+
+## 🏗️ Arsitektur & Tech Stack
+
+* **Portal Frontend:** Next.js (App Router), React, TypeScript, Tailwind CSS, Lucide Icons
+* **Department Hubs:** Arsitektur Vercel Multi-Service (`Next.js` + `FastAPI` + `Pydantic`) dengan routing `vercel.json` berformat *object*
+* **AI Engine:** Google GenAI SDK (`gemini-3.5-flash-lite`) dengan *Structured JSON Output* & *Graceful Fallback*
+* **Hosting:** Vercel
+
+---
+
+## 🚀 Menjalankan Portal Secara Lokal
 
 ```bash
+cd Nuralyf_Workspace
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buka **`http://localhost:3000`** di browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Built for **Nuralyf Group** · AI Workforce Suite (42 AI Skills · 7 Departments · 1 Workspace)
