@@ -2,6 +2,45 @@ import { NextResponse } from "next/server";
 import { GoogleGenAI, Type } from "@google/genai";
 import { WORKFORCE_CATALOG } from "@/lib/workforce-catalog";
 
+const MODELS = [
+  "gemini-3.5-flash-lite",
+  "gemini-3.5-flash",
+  "gemini-2.5-flash",
+];
+
+async function generateWithFallback(
+  ai: GoogleGenAI,
+  contents: string,
+  config: Parameters<GoogleGenAI["models"]["generateContent"]>[0]["config"]
+) {
+  let lastError: unknown;
+
+  for (const model of MODELS) {
+    try {
+      return await ai.models.generateContent({
+        model,
+        contents,
+        config,
+      });
+    } catch (err: unknown) {
+      lastError = err;
+      const status =
+        typeof err === "object" && err !== null && "status" in err
+          ? (err as { status?: number }).status
+          : undefined;
+
+      // Lanjut ke model cadangan jika 503 (padat), 429 (rate limit), atau 404 (tidak tersedia)
+      if (status === 503 || status === 429 || status === 404) {
+        console.warn(`Model ${model} gagal (${status}), mencoba fallback...`);
+        continue;
+      }
+      throw err;
+    }
+  }
+
+  throw lastError;
+}
+
 export async function POST(req: Request) {
   try {
     const body = await req.json();
@@ -37,51 +76,49 @@ Tugasmu:
 Katalog Skill:
 ${catalogText}`;
 
-    const response = await ai.models.generateContent({
-      model: "gemini-3.5-flash-lite",
-      contents: prompt,
-      config: {
-        systemInstruction,
-        responseMimeType: "application/json",
-        responseSchema: {
-          type: Type.OBJECT,
-          properties: {
-            intent: {
-              type: Type.STRING,
-              description: "Ringkasan singkat tujuan utama permintaan user",
-            },
-            executiveSummary: {
-              type: Type.STRING,
-              description: "Kesimpulan gabungan dari seluruh departemen yang dipanggil",
-            },
-            routes: {
-              type: Type.ARRAY,
-              items: {
-                type: Type.OBJECT,
-                properties: {
-                  skillId: {
-                    type: Type.STRING,
-                    description: "ID persis dari katalog skill",
-                  },
-                  department: {
-                    type: Type.STRING,
-                    description: "Nama departemen",
-                  },
-                  reason: {
-                    type: Type.STRING,
-                    description: "Alasan singkat skill ini dipilih",
-                  },
-                  output: {
-                    type: Type.STRING,
-                    description: "Hasil analisis/eksekusi konkret dari skill tersebut",
-                  },
+    const response = await generateWithFallback(ai, prompt, {
+      systemInstruction,
+      responseMimeType: "application/json",
+      responseSchema: {
+        type: Type.OBJECT,
+        properties: {
+          intent: {
+            type: Type.STRING,
+            description: "Ringkasan singkat tujuan utama permintaan user",
+          },
+          executiveSummary: {
+            type: Type.STRING,
+            description:
+              "Kesimpulan gabungan dari seluruh departemen yang dipanggil",
+          },
+          routes: {
+            type: Type.ARRAY,
+            items: {
+              type: Type.OBJECT,
+              properties: {
+                skillId: {
+                  type: Type.STRING,
+                  description: "ID persis dari katalog skill",
                 },
-                required: ["skillId", "department", "reason", "output"],
+                department: {
+                  type: Type.STRING,
+                  description: "Nama departemen",
+                },
+                reason: {
+                  type: Type.STRING,
+                  description: "Alasan singkat skill ini dipilih",
+                },
+                output: {
+                  type: Type.STRING,
+                  description:
+                    "Hasil analisis/eksekusi konkret dari skill tersebut",
+                },
               },
+              required: ["skillId", "department", "reason", "output"],
             },
           },
-          required: ["intent", "executiveSummary", "routes"],
         },
+        required: ["intent", "executiveSummary", "routes"],
       },
     });
 
@@ -89,7 +126,12 @@ ${catalogText}`;
 
     // Enrich dengan URL hub resmi agar user bisa langsung klik ke hub terkait
     const enrichedRoutes = (parsed.routes || []).map(
-      (route: { skillId: string; department: string; reason: string; output: string }) => {
+      (route: {
+        skillId: string;
+        department: string;
+        reason: string;
+        output: string;
+      }) => {
         const meta = WORKFORCE_CATALOG.find((s) => s.id === route.skillId);
         return {
           ...route,
@@ -107,9 +149,19 @@ ${catalogText}`;
     });
   } catch (err) {
     console.error("Orchestrate error:", err);
+    const status =
+      typeof err === "object" && err !== null && "status" in err
+        ? (err as { status?: number }).status
+        : undefined;
+
     return NextResponse.json(
-      { error: "Gagal memproses perintah di AI Command Center." },
-      { status: 500 }
+      {
+        error:
+          status === 503
+            ? "Server AI sedang padat sementara. Silakan coba lagi beberapa detik lagi."
+            : "Gagal memproses perintah di AI Command Center.",
+      },
+      { status: status === 503 ? 503 : 500 }
     );
   }
 }

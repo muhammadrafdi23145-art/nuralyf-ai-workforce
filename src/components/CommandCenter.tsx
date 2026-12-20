@@ -8,7 +8,10 @@ import {
   ArrowUpRight,
   Layers,
   CheckCircle2,
+  FileDown,
 } from "lucide-react";
+import { exportReportToPdf } from "@/lib/export-pdf";
+import { supabase } from "@/lib/supabase";
 
 interface RouteResult {
   skillId: string;
@@ -58,6 +61,21 @@ export default function CommandCenter() {
       }
 
       setResult(data);
+
+      // Simpan otomatis ke Supabase jika user sudah login
+      if (supabase) {
+        const { data: sessionData } = await supabase.auth.getUser();
+        if (sessionData.user) {
+          await supabase.from("workforce_runs").insert({
+            user_id: sessionData.user.id,
+            prompt,
+            intent: data.intent,
+            executive_summary: data.executiveSummary,
+            routes: data.routes,
+            departments: data.routes.map((r: RouteResult) => r.department),
+          });
+        }
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal menghubungi server.");
     } finally {
@@ -131,9 +149,19 @@ export default function CommandCenter() {
       {result && (
         <div className="mt-6 space-y-5 border-t border-white/10 pt-6">
           <div className="rounded-2xl bg-amber-400/10 border border-amber-300/25 p-4">
-            <div className="flex items-center gap-2 text-xs font-bold text-amber-300 mb-1">
-              <CheckCircle2 className="w-4 h-4" />
-              Ringkasan Eksekutif — {result.intent}
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <div className="flex items-center gap-2 text-xs font-bold text-amber-300">
+                <CheckCircle2 className="w-4 h-4" />
+                Ringkasan Eksekutif — {result.intent}
+              </div>
+              <button
+                type="button"
+                onClick={() => exportReportToPdf({ prompt, ...result })}
+                className="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full bg-amber-400 text-slate-950 hover:bg-amber-300 transition"
+              >
+                <FileDown className="w-3.5 h-3.5" />
+                Export PDF
+              </button>
             </div>
             <p className="text-sm text-amber-50/90 leading-relaxed whitespace-pre-line">
               {result.executiveSummary}

@@ -10,6 +10,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import CommandCenter from "@/components/CommandCenter";
+import Link from "next/link"
 
 const departments = [
   {
@@ -106,6 +107,12 @@ export default function NuralyfWorkspacePage() {
           </p>
         </header>
 
+        <Link
+          href="/dashboard"
+          className="inline-flex items-center gap-2 mt-5 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold text-amber-200 transition"
+        >
+          Buka Dashboard & Riwayat →
+        </Link>
         {/* Global AI Command Center */}
         <CommandCenter />
 

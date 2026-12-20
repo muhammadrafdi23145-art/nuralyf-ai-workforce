@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nuralyf AI Sidebar</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #1a120b 0%, #2b180a 50%, #0f172a 100%);
+      color: #fef3c7;
+      min-height: 100vh;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .header {
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+      padding-bottom: 10px;
+    }
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #fcd34d;
+    }
+    h1 {
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+      margin-top: 2px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 90px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(0,0,0,0.35);
+      color: #fff;
+      padding: 10px 12px;
+      font-size: 12px;
+      resize: vertical;
+      outline: none;
+    }
+    textarea:focus { border-color: #fbbf24; }
+    button {
+      width: 100%;
+      padding: 10px;
+      border-radius: 12px;
+      border: none;
+      background: #fbbf24;
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    button:hover { background: #fcd34d; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .result {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 12px;
+    }
+    .card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px;
+      padding: 12px;
+      line-height: 1.5;
+    }
+    .card-title {
+      font-size: 10px;
+      font-weight: 700;
+      color: #fcd34d;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .card p { white-space: pre-line; color: #f8fafc; }
+    .error {
+      background: rgba(239,68,68,0.15);
+      border: 1px solid rgba(248,113,113,0.35);
+      color: #fecaca;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 11px;
+    }
+    .footer-link {
+      margin-top: auto;
+      text-align: center;
+      font-size: 11px;
+    }
+    .footer-link a {
+      color: #fcd34d;
+      text-decoration: none;
+    }
+    .footer-link a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="badge">Nuralyf Group · AI Workforce</div>
+    <h1>Command Center Sidebar</h1>
+  </div>
+
+  <textarea id="prompt" placeholder="Contoh: Cek risiko kontrak vendor SaaS & hitung estimasi ROI-nya..."></textarea>
+  <button id="runBtn">Jalankan Perintah</button>
+
+  <div id="output" class="result"></div>
+
+  <div class="footer-link">
+    <a href="http://localhost:3000/dashboard" target="_blank">Buka Dashboard & Riwayat →</a>
+  </div>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>
