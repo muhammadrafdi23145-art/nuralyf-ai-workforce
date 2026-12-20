@@ -1,5 +1,5 @@
 // Nanti saat sudah deploy ke Vercel, ganti URL ini dengan domain Vercel-mu
-const API_BASE_URL = "http://localhost:3000";
+const API_BASE_URL = "https://nuralyf-ai-workforce.vercel.app";
 
 const promptEl = document.getElementById("prompt");
 const runBtn = document.getElementById("runBtn");

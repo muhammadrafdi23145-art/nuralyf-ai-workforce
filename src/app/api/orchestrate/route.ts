@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { GoogleGenAI, Type } from "@google/genai";
 import { WORKFORCE_CATALOG } from "@/lib/workforce-catalog";
+import { sendOpsTrace } from "@/lib/opsTelemetry";
 
 const MODELS = [
   "gemini-3.5-flash-lite",
@@ -15,13 +16,19 @@ async function generateWithFallback(
 ) {
   let lastError: unknown;
 
-  for (const model of MODELS) {
+  for (let i = 0; i < MODELS.length; i++) {
+    const model = MODELS[i];
     try {
-      return await ai.models.generateContent({
+      const response = await ai.models.generateContent({
         model,
         contents,
         config,
       });
+      return {
+        response,
+        modelUsed: model,
+        fallbackTriggered: i > 0,
+      };
     } catch (err: unknown) {
       lastError = err;
       const status =
@@ -42,9 +49,14 @@ async function generateWithFallback(
 }
 
 export async function POST(req: Request) {
+  const startTime = Date.now();
+  let prompt = "";
+  let modelUsed = MODELS[0];
+  let fallbackTriggered = false;
+
   try {
     const body = await req.json();
-    const prompt = typeof body?.prompt === "string" ? body.prompt.trim() : "";
+    prompt = typeof body?.prompt === "string" ? body.prompt.trim() : "";
 
     if (!prompt) {
       return NextResponse.json(
@@ -76,7 +88,7 @@ Tugasmu:
 Katalog Skill:
 ${catalogText}`;
 
-    const response = await generateWithFallback(ai, prompt, {
+    const result = await generateWithFallback(ai, prompt, {
       systemInstruction,
       responseMimeType: "application/json",
       responseSchema: {
@@ -122,7 +134,11 @@ ${catalogText}`;
       },
     });
 
-    const parsed = JSON.parse(response.text || "{}");
+    modelUsed = result.modelUsed;
+    fallbackTriggered = result.fallbackTriggered;
+
+    const responseText = result.response.text || "{}";
+    const parsed = JSON.parse(responseText);
 
     // Enrich dengan URL hub resmi agar user bisa langsung klik ke hub terkait
     const enrichedRoutes = (parsed.routes || []).map(
@@ -141,6 +157,36 @@ ${catalogText}`;
       }
     );
 
+    // Gabungkan ringkasan eksekutif dengan output dari masing-masing departemen
+    const routesSummary = enrichedRoutes
+      .map(
+        (r: { department: string; skillName: string; output: string }) =>
+          `[${r.department} - ${r.skillName}]:\n${r.output}`
+      )
+      .join("\n\n");
+
+    const fullResponseForEval = `
+RINGKASAN EKSEKUTIF:
+${parsed.executiveSummary || ""}
+
+DETAIL DEPARTEMEN:
+${routesSummary}
+`.trim();
+
+    // Kirim telemetri sukses ke Nuralyf Ops Engine (tunggu agar tidak diputus Vercel)
+    await sendOpsTrace({
+      endpoint: "/api/orchestrate",
+      prompt,
+      response: fullResponseForEval || responseText,
+      model_used: modelUsed,
+      fallback_triggered: fallbackTriggered,
+      latency_ms: Date.now() - startTime,
+      prompt_tokens: result.response.usageMetadata?.promptTokenCount ?? 0,
+      completion_tokens:
+        result.response.usageMetadata?.candidatesTokenCount ?? 0,
+      status_code: 200,
+    });
+
     return NextResponse.json({
       intent: parsed.intent,
       executiveSummary: parsed.executiveSummary,
@@ -154,6 +200,21 @@ ${catalogText}`;
         ? (err as { status?: number }).status
         : undefined;
 
+    const finalStatus = status === 503 ? 503 : 500;
+
+    // Kirim telemetri error ke Nuralyf Ops Engine untuk memicu Self-Healing Agent
+    await sendOpsTrace({
+      endpoint: "/api/orchestrate",
+      prompt,
+      response: null,
+      model_used: modelUsed,
+      fallback_triggered: true,
+      latency_ms: Date.now() - startTime,
+      status_code: finalStatus,
+      error_stack:
+        err instanceof Error ? err.stack || err.message : String(err),
+    });
+
     return NextResponse.json(
       {
         error:
@@ -161,7 +222,7 @@ ${catalogText}`;
             ? "Server AI sedang padat sementara. Silakan coba lagi beberapa detik lagi."
             : "Gagal memproses perintah di AI Command Center.",
       },
-      { status: status === 503 ? 503 : 500 }
+      { status: finalStatus }
     );
   }
 }
