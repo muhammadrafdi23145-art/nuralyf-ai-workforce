@@ -9,6 +9,7 @@ import {
   ExternalLink,
   Sparkles,
 } from "lucide-react";
+import CommandCenter from "@/components/CommandCenter";
 
 const departments = [
   {
@@ -104,6 +105,9 @@ export default function NuralyfWorkspacePage() {
             Akses seluruh department hub Nuralyf Group dalam satu portal terpusat—dibangun dengan Next.js, FastAPI, dan Gemini AI di Vercel.
           </p>
         </header>
+
+        {/* Global AI Command Center */}
+        <CommandCenter />
 
         {/* Department Grid */}
         <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
